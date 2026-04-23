@@ -4,6 +4,7 @@
   var STORAGE_KEYS = {
     companies: "paystub.companies",
     employees: "paystub.employees",
+    draft: "paystub.draft",
   };
 
   var STATE_CONFIG = {
@@ -17,6 +18,11 @@
   var form = document.getElementById("paystub-form");
   var companySelect = document.getElementById("companySelect");
   var employeeSelect = document.getElementById("employeeSelect");
+  var periodFrequencySelect = document.getElementById("payFrequency");
+  var autoPeriodLockInput = document.getElementById("autoPeriodLock");
+  var payDateInput = document.getElementById("payDate");
+  var periodStartInput = document.getElementById("periodStart");
+  var periodEndInput = document.getElementById("periodEnd");
 
   var companies = loadData(STORAGE_KEYS.companies);
   var employees = loadData(STORAGE_KEYS.employees);
@@ -25,6 +31,8 @@
   bindEvents();
   setDefaultDates();
   hydrateSelects();
+  hydrateDraft();
+  bindTransientDraft();
   generateStub();
 
   function bindEvents() {
@@ -61,6 +69,31 @@
     document.getElementById("state").addEventListener("change", function () {
       generateStub();
     });
+
+    periodFrequencySelect.addEventListener("change", function () {
+      syncPayPeriodFromFrequency();
+      persistDraft();
+      generateStub();
+    });
+
+    payDateInput.addEventListener("change", function () {
+      syncPayPeriodFromFrequency();
+      persistDraft();
+      generateStub();
+    });
+
+    [periodStartInput, periodEndInput].forEach(function (input) {
+      input.addEventListener("change", function () {
+        persistDraft();
+        generateStub();
+      });
+    });
+
+    autoPeriodLockInput.addEventListener("change", function () {
+      syncPayPeriodFromFrequency();
+      persistDraft();
+      generateStub();
+    });
   }
 
   function seedDefaultOptions() {
@@ -78,12 +111,11 @@
   }
 
   function setDefaultDates() {
+    if (payDateInput.value) return;
     var today = new Date();
-    var start = new Date(today);
-    start.setDate(today.getDate() - 13);
-    document.getElementById("payDate").value = toInputDate(today);
-    document.getElementById("periodStart").value = toInputDate(start);
-    document.getElementById("periodEnd").value = toInputDate(today);
+    payDateInput.value = toInputDate(today);
+    periodFrequencySelect.value = "biweekly";
+    syncPayPeriodFromFrequency();
   }
 
   function toInputDate(date) {
@@ -97,6 +129,32 @@
       companySelect.value = companies[0].id;
       applyCompany(companies[0]);
     }
+  }
+
+  function hydrateDraft() {
+    var draft = loadDraft();
+    if (!draft) return;
+    Object.keys(draft).forEach(function (id) {
+      var input = document.getElementById(id);
+      if (input && id !== "companySelect" && id !== "employeeSelect") {
+        input.value = draft[id];
+      }
+    });
+    if (draft.companySelect) {
+      companySelect.value = draft.companySelect;
+      var company = companies.find(function (c) {
+        return c.id === draft.companySelect;
+      });
+      if (company) applyCompany(company);
+    }
+    if (draft.employeeSelect) {
+      employeeSelect.value = draft.employeeSelect;
+      var employee = employees.find(function (e) {
+        return e.id === draft.employeeSelect;
+      });
+      if (employee) applyEmployee(employee);
+    }
+    syncPayPeriodFromFrequency();
   }
 
   function renderSelect(selectEl, list, placeholder) {
@@ -131,6 +189,7 @@
     saveData(STORAGE_KEYS.companies, companies);
     hydrateSelects();
     companySelect.value = company.id;
+    persistDraft();
     generateStub();
   }
 
@@ -140,6 +199,7 @@
       document.getElementById(id).value = "";
     });
     document.getElementById("state").value = "IL";
+    persistDraft();
     generateStub();
   }
 
@@ -173,6 +233,7 @@
     saveData(STORAGE_KEYS.employees, employees);
     renderSelect(employeeSelect, employees, "Select employee");
     employeeSelect.value = employee.id;
+    persistDraft();
     generateStub();
   }
 
@@ -202,6 +263,8 @@
     document.getElementById("isStateExempt").value = "no";
     document.getElementById("isSocialSecurityExempt").value = "no";
     document.getElementById("isMedicareExempt").value = "no";
+    syncPayPeriodFromFrequency();
+    persistDraft();
     generateStub();
   }
 
@@ -216,6 +279,37 @@
     document.getElementById("isSocialSecurityExempt").value = employee.isSocialSecurityExempt || "no";
     document.getElementById("isMedicareExempt").value = employee.isMedicareExempt || "no";
     document.getElementById("additionalFederal").value = String(employee.additionalFederal || 0);
+  }
+
+  function bindTransientDraft() {
+    var inputEls = form.querySelectorAll("input, select, textarea");
+    inputEls.forEach(function (el) {
+      el.addEventListener("input", persistDraft);
+      el.addEventListener("change", persistDraft);
+    });
+  }
+
+  function syncPayPeriodFromFrequency() {
+    if (!autoPeriodLockInput.checked) return;
+    var frequency = periodFrequencySelect.value || "biweekly";
+    var payDate = parseDate(payDateInput.value);
+    if (!payDate) return;
+
+    var end = new Date(payDate);
+    var start = new Date(payDate);
+
+    if (frequency === "weekly") {
+      start.setDate(end.getDate() - 6);
+    } else if (frequency === "biweekly") {
+      start.setDate(end.getDate() - 13);
+    } else if (frequency === "monthly") {
+      start = new Date(end.getFullYear(), end.getMonth(), 1);
+    } else if (frequency === "yearly") {
+      start = new Date(end.getFullYear(), 0, 1);
+    }
+
+    periodEndInput.value = toInputDate(end);
+    periodStartInput.value = toInputDate(start);
   }
 
   function generateStub() {
@@ -365,7 +459,8 @@
 
   function valueOf(id) {
     var input = document.getElementById(id);
-    return input ? input.value.trim() : "";
+    if (!input) return "";
+    return input.value.trim();
   }
 
   function numberOf(id, fallback) {
@@ -401,5 +496,33 @@
 
   function saveData(key, payload) {
     localStorage.setItem(key, JSON.stringify(payload));
+  }
+
+  function persistDraft() {
+    var draft = {};
+    var inputEls = form.querySelectorAll("input, select, textarea");
+    inputEls.forEach(function (el) {
+      if (!el.id) return;
+      draft[el.id] = el.value;
+    });
+    saveData(STORAGE_KEYS.draft, draft);
+  }
+
+  function loadDraft() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEYS.draft);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return null;
+      return parsed;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function parseDate(raw) {
+    if (!raw) return null;
+    var parsed = new Date(raw + "T00:00:00");
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
   }
 })();
