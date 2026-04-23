@@ -3,209 +3,222 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Emrani Ali Global — Logistics Consulting</title>
-  <meta name="description" content="Strategic logistics consulting for shippers, carriers, and operators. Emrani Ali Global LLC.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>Paystub Generator</title>
+  <meta name="description" content="Generate, calculate, and print payroll stubs with company and employee presets.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <main class="app-shell">
+    <section class="panel controls">
+      <h1>Paystub Generator</h1>
+      <p class="intro">Save company profiles, pick employee exemptions, enter hours, and generate printable stubs.</p>
 
-  <header class="site-header" id="top">
-    <div class="container header-inner">
-      <a class="logo" href="#top">Emrani Ali <span>Global</span></a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
-        <span class="sr-only">Menu</span>
-        <span class="nav-toggle-bar"></span>
-        <span class="nav-toggle-bar"></span>
-        <span class="nav-toggle-bar"></span>
-      </button>
-      <nav class="site-nav" id="site-nav" data-nav>
-        <ul>
-          <li><a href="#services">Services</a></li>
-          <li><a href="#who-we-serve">Who We Serve</a></li>
-          <li><a href="#impact">Impact</a></li>
-          <li><a href="#founder">Founder</a></li>
-          <li><a href="#contact" class="nav-cta">Contact</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
+      <form id="paystub-form">
+        <fieldset>
+          <legend>Company profile</legend>
+          <div class="grid two-col">
+            <label>Saved company
+              <select id="companySelect"></select>
+            </label>
+            <label>Company name
+              <input id="companyName" type="text" required placeholder="Legal business name" data-hint="Legal business name">
+            </label>
+            <label>Address line 1
+              <input id="companyAddress1" type="text" required placeholder="Street address" data-hint="Street address">
+            </label>
+            <label>Address line 2
+              <input id="companyAddress2" type="text" placeholder="Suite, city, state ZIP" data-hint="Suite, city, state ZIP">
+            </label>
+            <label>EIN / Tax ID
+              <input id="companyEin" type="text" required placeholder="00-0000000" data-hint="00-0000000">
+            </label>
+            <label>State
+              <select id="state" required>
+                <option value="IL">Illinois</option>
+                <option value="TX">Texas</option>
+              </select>
+            </label>
+          </div>
+          <div class="actions">
+            <button type="button" id="saveCompanyBtn">Save / Update Company</button>
+            <button type="button" id="newCompanyBtn" class="ghost">New Company</button>
+          </div>
+        </fieldset>
 
-  <main id="main">
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-copy reveal" data-reveal>
-          <p class="eyebrow">Logistics consulting</p>
-          <h1>Clarity where supply chains get complex.</h1>
-          <p class="lead">
-            Emrani Ali Global LLC helps organizations tighten operations, protect margins,
-            and move freight with confidence — from strategy through execution.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#contact">Start a conversation</a>
-            <a class="btn btn-ghost" href="#services">Explore services</a>
+        <fieldset>
+          <legend>Employee and payroll input</legend>
+          <div class="grid two-col">
+            <label>Saved employee
+              <select id="employeeSelect"></select>
+            </label>
+            <label>Employee name
+              <input id="employeeName" type="text" required placeholder="Full employee name" data-hint="Full employee name">
+            </label>
+            <label>Employee ID
+              <input id="employeeId" type="text" required placeholder="Internal employee ID" data-hint="Internal employee ID">
+            </label>
+            <label>Pay frequency
+              <select id="payFrequency">
+                <option value="weekly">Weekly</option>
+                <option value="biweekly" selected>Biweekly</option>
+                <option value="monthly">Monthly</option>
+                <option value="yearly">Yearly</option>
+              </select>
+            </label>
+            <label class="check-label">Auto-lock pay period
+              <input id="autoPeriodLock" type="checkbox" checked>
+              <span>Automatically update pay period start/end from frequency + pay date</span>
+            </label>
+            <label>Pay date
+              <input id="payDate" type="date" required>
+            </label>
+            <label>Pay period start
+              <input id="periodStart" type="date" required>
+            </label>
+            <label>Pay period end
+              <input id="periodEnd" type="date" required>
+            </label>
+            <label>Hourly rate ($)
+              <input id="hourlyRate" type="number" min="0" step="0.01" required placeholder="0.00" data-hint="0.00">
+            </label>
+            <label>Regular hours
+              <input id="regularHours" type="number" min="0" step="0.01" required placeholder="0.00" data-hint="0.00">
+            </label>
+            <label>Overtime hours
+              <input id="overtimeHours" type="number" min="0" step="0.01" placeholder="0.00" data-hint="0.00">
+            </label>
+            <label>Overtime multiplier
+              <input id="otMultiplier" type="number" min="1" step="0.01" placeholder="1.5" data-hint="1.5">
+            </label>
           </div>
-        </div>
-        <div class="hero-panel reveal" data-reveal>
-          <div class="hero-card">
-            <h2 class="hero-card-title">Built for operators</h2>
-            <p>Network design, lane economics, compliance-minded workflows, and partner alignment — without the jargon.</p>
-            <ul class="hero-checklist">
-              <li>Carrier &amp; shipper alignment</li>
-              <li>Cost &amp; service tradeoffs</li>
-              <li>Actionable next steps</li>
-            </ul>
+
+          <div class="grid two-col tax-grid">
+            <label>Federal filing status
+              <select id="federalFilingStatus">
+                <option value="single">Single</option>
+                <option value="married">Married</option>
+                <option value="head">Head of household</option>
+              </select>
+            </label>
+            <label>Federal allowances/dependents
+              <input id="federalAllowances" type="number" min="0" step="1" placeholder="0" data-hint="0">
+            </label>
+            <label>Additional federal withholding ($)
+              <input id="additionalFederal" type="number" min="0" step="0.01" placeholder="0.00" data-hint="0.00">
+            </label>
+            <label>State withholding exemptions
+              <input id="stateExemptions" type="number" min="0" step="1" placeholder="0" data-hint="0">
+            </label>
+            <label>Is employee exempt from federal withholding?
+              <select id="isFederalExempt">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </label>
+            <label>Is employee exempt from state withholding?
+              <select id="isStateExempt">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </label>
+            <label>Is employee exempt from Social Security?
+              <select id="isSocialSecurityExempt">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </label>
+            <label>Is employee exempt from Medicare?
+              <select id="isMedicareExempt">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </label>
+            <label>Pre-tax deductions ($)
+              <input id="pretaxDeductions" type="number" min="0" step="0.01" placeholder="0.00" data-hint="0.00">
+            </label>
+            <label>Post-tax deductions ($)
+              <input id="postTaxDeductions" type="number" min="0" step="0.01" placeholder="0.00" data-hint="0.00">
+            </label>
+            <label>State income tax override (%) 
+              <input id="stateTaxRateOverride" type="number" min="0" step="0.01" placeholder="Use default if blank">
+            </label>
+            <label>Federal withholding base rate (%) 
+              <input id="federalTaxRate" type="number" min="0" step="0.01" placeholder="12.00" data-hint="12.00">
+            </label>
           </div>
-        </div>
-      </div>
+
+          <div class="actions">
+            <button type="button" id="saveEmployeeBtn">Save / Update Employee</button>
+            <button type="button" id="newEmployeeBtn" class="ghost">New Employee</button>
+            <button type="submit" class="primary">Generate Stub</button>
+            <button type="button" id="printStubBtn">Print Stub</button>
+          </div>
+        </fieldset>
+      </form>
     </section>
 
-    <section class="section" id="services">
-      <div class="container">
-        <div class="section-head reveal" data-reveal>
-          <p class="eyebrow">What we deliver</p>
-          <h2>Services</h2>
-          <p class="section-lead">Practical consulting across the logistics value chain.</p>
-        </div>
-        <div class="cards three-up">
-          <article class="card reveal" data-reveal>
-            <h3>Network &amp; lane strategy</h3>
-            <p>Evaluate lanes, modes, and partners to balance cost, speed, and reliability.</p>
-          </article>
-          <article class="card reveal" data-reveal>
-            <h3>Operations &amp; process design</h3>
-            <p>Clarify workflows, handoffs, and metrics so teams execute with consistency.</p>
-          </article>
-          <article class="card reveal" data-reveal>
-            <h3>Commercial advisory</h3>
-            <p>Support negotiations, RFPs, and relationship management with a steady operator mindset.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-dark" id="who-we-serve">
-      <div class="container">
-        <div class="split reveal" data-reveal>
+    <section class="panel preview" id="stub-root">
+      <article class="stub-paper" id="stubPaper">
+        <header class="stub-header">
           <div>
-            <p class="eyebrow eyebrow-on-dark">Who we serve</p>
-            <h2>Operators building real-world supply chains</h2>
-            <p class="section-lead section-lead-on-dark">
-              From growth-stage teams to established freight networks — we partner with leaders who want clear analysis and follow-through.
-            </p>
+            <p class="stub-company" id="stubCompanyName">Company Name</p>
+            <p id="stubCompanyAddress1">Address line 1</p>
+            <p id="stubCompanyAddress2">Address line 2</p>
+            <p id="stubEin">EIN</p>
           </div>
-          <ul class="pill-list">
-            <li>Shippers &amp; brand logistics teams</li>
-            <li>Carriers &amp; asset operators</li>
-            <li>Private fleets &amp; distribution outfits</li>
-          </ul>
-        </div>
-      </div>
-    </section>
+          <div class="stub-meta">
+            <p><strong>Pay Date:</strong> <span id="stubPayDate">--</span></p>
+            <p><strong>Pay Period:</strong> <span id="stubPayPeriod">--</span></p>
+            <p><strong>State:</strong> <span id="stubState">--</span></p>
+            <p class="stub-mark">NON-NEGOTIABLE</p>
+          </div>
+        </header>
 
-    <section class="section" id="impact">
-      <div class="container">
-        <div class="section-head reveal" data-reveal>
-          <p class="eyebrow">Traction</p>
-          <h2>Numbers that tell the story</h2>
-          <p class="section-lead">Key metrics — updated as we complete your public narrative.</p>
-        </div>
-        <div class="stats-grid">
-          <div class="stat reveal" data-reveal>
-            <div class="stat-value"><span data-placeholder>[Years in logistics]</span></div>
-            <div class="stat-label">Experience</div>
+        <section class="stub-grid">
+          <div class="stub-box">
+            <h2>Personal & Check Information</h2>
+            <p><strong>Employee:</strong> <span id="stubEmployeeName">--</span></p>
+            <p><strong>Employee ID:</strong> <span id="stubEmployeeId">--</span></p>
+            <p><strong>Filing Status:</strong> <span id="stubFilingStatus">--</span></p>
+            <p><strong>Federal Allowances:</strong> <span id="stubFederalAllowances">0</span></p>
+            <p><strong>State Exemptions:</strong> <span id="stubStateExemptions">0</span></p>
+            <p><strong>Federal Exempt:</strong> <span id="stubFederalExempt">No</span></p>
+            <p><strong>State Exempt:</strong> <span id="stubStateExempt">No</span></p>
           </div>
-          <div class="stat reveal" data-reveal>
-            <div class="stat-value"><span data-placeholder>[Client / partner reach]</span></div>
-            <div class="stat-label">Coverage</div>
-          </div>
-          <div class="stat reveal" data-reveal>
-            <div class="stat-value"><span data-placeholder>[Engagements delivered]</span></div>
-            <div class="stat-label">Engagements</div>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <section class="section section-muted">
-      <div class="container">
-        <div class="testimonial reveal" data-reveal>
-          <p class="eyebrow">Client voice</p>
-          <blockquote class="quote">
-            <span data-placeholder>[Short testimonial quote — who said it and outcome will go here.]</span>
-          </blockquote>
-          <p class="quote-attribution"><span data-placeholder>[Name, title, company]</span></p>
-        </div>
-      </div>
-    </section>
+          <div class="stub-box">
+            <h2>Earnings & Deductions</h2>
+            <table class="stub-table">
+              <thead>
+                <tr>
+                  <th>Description</th>
+                  <th>Hours</th>
+                  <th>Rate</th>
+                  <th>Current</th>
+                </tr>
+              </thead>
+              <tbody id="earningsRows"></tbody>
+            </table>
+            <table class="stub-table deductions">
+              <thead>
+                <tr>
+                  <th>Withholding</th>
+                  <th>Current</th>
+                </tr>
+              </thead>
+              <tbody id="deductionRows"></tbody>
+            </table>
+          </div>
+        </section>
 
-    <section class="section" id="founder">
-      <div class="container founder">
-        <div class="founder-photo reveal" data-reveal>
-          <div class="photo-placeholder">
-            <span>Founder photo</span>
-            <small>Add to <code>assets/</code> and update the path in CSS.</small>
-          </div>
-        </div>
-        <div class="founder-copy reveal" data-reveal>
-          <p class="eyebrow">Leadership</p>
-          <h2>Founder</h2>
-          <p class="founder-bio">
-            <span data-placeholder>[Founder bio: background, focus areas, and what clients can expect in the first conversation.]</span>
-          </p>
-          <p class="founder-email"><a href="mailto:info@emranialiglobal.com">info@emranialiglobal.com</a> · <span class="domain">EmraniAliGlobal.com</span></p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-dark section-contact" id="contact">
-      <div class="container contact-grid">
-        <div class="reveal" data-reveal>
-          <p class="eyebrow eyebrow-on-dark">Contact</p>
-          <h2>Tell us about your freight challenges</h2>
-          <p class="section-lead section-lead-on-dark">Share a short note and we’ll follow up with next steps.</p>
-        </div>
-        <form class="contact-form reveal" data-reveal id="contact-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
-          <input type="hidden" name="_subject" value="New inquiry — Emrani Ali Global">
-          <div class="field">
-            <label for="name">Name</label>
-            <input id="name" name="name" type="text" autocomplete="name" required>
-          </div>
-          <div class="field">
-            <label for="email">Email</label>
-            <input id="email" name="email" type="email" autocomplete="email" required>
-          </div>
-          <div class="field">
-            <label for="company">Company (optional)</label>
-            <input id="company" name="company" type="text" autocomplete="organization">
-          </div>
-          <div class="field">
-            <label for="message">How can we help?</label>
-            <textarea id="message" name="message" rows="4" required></textarea>
-          </div>
-          <button class="btn btn-primary btn-block" type="submit">Send message</button>
-          <p class="form-footnote" aria-live="polite" data-form-status></p>
-        </form>
-      </div>
+        <footer class="stub-footer">
+          <p><strong>Gross Pay:</strong> <span id="stubGrossPay">$0.00</span></p>
+          <p><strong>Total Deductions:</strong> <span id="stubTotalDeductions">$0.00</span></p>
+          <p><strong>Net Pay:</strong> <span id="stubNetPay">$0.00</span></p>
+        </footer>
+      </article>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>Emrani Ali Global LLC</strong>
-        <p class="footer-tag">Logistics consulting</p>
-      </div>
-      <div class="footer-links">
-        <a href="mailto:info@emranialiglobal.com">info@emranialiglobal.com</a>
-        <span class="sep">·</span>
-        <span>EmraniAliGlobal.com</span>
-      </div>
-    </div>
-  </footer>
 
   <script src="script.js"></script>
 </body>
